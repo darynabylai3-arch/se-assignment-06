@@ -1,0 +1,11 @@
+$ python3 -m bandit -r baseline_v1/orderchecker orderchecker
+Run started:2026-11-29 09:24:47.862302+00:00
+	Total issues (by severity):
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):

@@ -1,0 +1,14 @@
+$ python3 lowcode/check_lowcode.py
+TC01 | expected='APPROVED: Pen x3 fulfilled, 0 unfulfilled.' | observed='APPROVED: Pen x3 fulfilled, 0 unfulfilled.' | PASS
+TC02 | expected='APPROVED: Pen x10 fulfilled, 0 unfulfilled.' | observed='APPROVED: Pen x10 fulfilled, 0 unfulfilled.' | PASS
+TC03 | expected='PARTIAL: Pen x10 fulfilled, 2 unfulfilled.' | observed='PARTIAL: Pen x10 fulfilled, 2 unfulfilled.' | PASS
+TC04 | expected='REJECTED: Pen is out of stock, 1 unfulfilled.' | observed='REJECTED: Pen is out of stock, 1 unfulfilled.' | PASS
+TC05 | expected='ERROR: Requested quantity must be at least 1.' | observed='ERROR: Requested quantity must be at least 1.' | PASS
+TC06 | expected='APPROVED: Pen x1000 fulfilled, 0 unfulfilled.' | observed='APPROVED: Pen x1000 fulfilled, 0 unfulfilled.' | PASS
+TC07 | expected='ERROR: Requested quantity must not exceed 1000.' | observed='ERROR: Requested quantity must not exceed 1000.' | PASS
+TC08 | expected='ERROR: Requested quantity must be a whole number.' | observed='ERROR: Requested quantity must be a whole number.' | PASS
+TC09 | expected='ERROR: Stock cannot be negative.' | observed='ERROR: Stock cannot be negative.' | PASS
+TC10 | expected='ERROR: Item name is required.' | observed='ERROR: Item name is required.' | PASS
+TC11 | expected='ERROR: Requested quantity must be a whole number.' | observed='ERROR: Requested quantity must be a whole number.' | PASS
+TC12 | expected='ERROR: Requested quantity must be a whole number.' | observed='ERROR: Requested quantity must be a whole number.' | PASS
+TOTAL PASS: 12/12

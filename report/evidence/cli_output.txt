@@ -1,0 +1,8 @@
+$ python3 -m orderchecker Pen 12 10
+PARTIAL: Pen x10 fulfilled, 2 unfulfilled.
+$ python3 -m orderchecker Pen 0 10
+ERROR: Requested quantity must be at least 1.
+$ python3 -m orderchecker Pen 2 -3
+ERROR: Stock cannot be negative.
+$ python3 -m orderchecker "" abc 10
+ERROR: Item name is required. Requested quantity must be a whole number.

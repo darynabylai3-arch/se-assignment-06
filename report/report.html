@@ -122,8 +122,17 @@ $ python3 -m pytest -q tests
 
 $ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
 3 failed, 10 passed in 0.02s  (baseline v1, before review fixes)</pre>
-  <p class="small"><b>Evidence:</b> terminal output above is captured from the project. Screenshot of the running CLI not included; the commands are reproducible.</p>
+  <p class="small"><b>Evidence:</b> terminal output above is real; screenshots follow on the next slide.</p>
   <p class="small"><b>Prompts and edits:</b> see the AI-use record (slide 14). Decisions I made myself: the regex for whole numbers, rejecting a leading "+", and the choice to report every error in the code version.</p>
+</section>
+
+<!-- A (evidence) -->
+<section class="slide">
+  <div class="hdr">Evidence · Task #02 and #04</div>
+  <h2>Screenshots: real test and CLI output</h2>
+  <div class="cols"><div><img src="evidence/shot_pytest.png" style="max-width:100%;max-height:400px;border:1px solid #bbb"></div></div>
+  <div style="margin-top:12px"><img src="evidence/shot_cli.png" style="max-width:100%;max-height:250px;border:1px solid #bbb"></div>
+  <p class="small">Captured from the project with the commands shown. Source files: <code>report/evidence/pytest_output.txt</code>, <code>cli_output.txt</code>.</p>
 </section>
 
 <!-- 6 ---------------------------------------------------------------- -->
@@ -139,6 +148,14 @@ $ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
     <li>No spreadsheet GUI was available in this session. Results come from the <code>formulas</code> Python engine (<code>lowcode/check_lowcode.py</code>): <b>12/12 PASS</b>. Manual check in Excel or Google Sheets is <span class="fill">[TO FILL: pending]</span>.</li>
   </ul>
   <p class="small"><b>Incomplete / simulated:</b> none of the functionality is mocked. The "Passed" counter cell is a formula, not a test harness.</p>
+</section>
+
+<!-- B (evidence) -->
+<section class="slide">
+  <div class="hdr">Evidence · Task #03</div>
+  <h2>Screenshot: spreadsheet values after recalculation</h2>
+  <div><img src="evidence/shot_sheet.png" style="max-width:100%;max-height:430px;border:1px solid #bbb"></div>
+    <p class="small">Table rendered from the workbook after recalculation with the formulas engine. This is not a screenshot of Excel or Sheets; the manual check in those apps is still pending.</p>
 </section>
 
 <!-- 7 ---------------------------------------------------------------- -->
@@ -181,6 +198,14 @@ $ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
   <p class="small" style="margin-top:8px"><b>Fixes made: 3 (F1–F3), above the required two.</b> Files changed: <code>orderchecker/validation.py</code>; <code>orderchecker/__init__.py</code> (strip item for output).</p>
 </section>
 
+<!-- C (evidence) -->
+<section class="slide">
+  <div class="hdr">Evidence · Task #05</div>
+  <h2>Screenshot: the fix from baseline v1 to final v2</h2>
+  <div><img src="evidence/shot_diff.png" style="max-width:100%;max-height:520px;border:1px solid #bbb"></div>
+  <p class="small">Real <code>git diff</code> of <code>validation.py</code>, first part shown (full diff: <code>report/evidence/fix_diff.txt</code>).</p>
+</section>
+
 <!-- 9 ---------------------------------------------------------------- -->
 <section class="slide">
   <div class="hdr">Task #06 – Security assessment</div>
@@ -208,6 +233,18 @@ $ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
   </div>
   <p class="small" style="margin-top:10px"><b>SAST:</b> static source inspection. <b>DAST:</b> runtime checks against a running service (not needed here). <b>SCA:</b> review of dependencies.</p>
 </section>
+
+<!-- D (evidence) -->
+<section class="slide">
+  <div class="hdr">Evidence · Task #06 and #03</div>
+  <h2>Screenshots: SAST scan and spreadsheet check</h2>
+  <div class="cols">
+    <div><img src="evidence/shot_bandit.png" style="max-width:100%;max-height:300px;border:1px solid #bbb"></div>
+    <div><img src="evidence/shot_lowcode.png" style="max-width:100%;max-height:300px;border:1px solid #bbb"></div>
+  </div>
+  <p class="small" style="margin-top:12px">Left: bandit 1.9.4 on both packages, 0 issues (<code>report/evidence/bandit_output.txt</code>). Right: formula-engine run, first rows shown, 12/12 PASS (<code>lowcode_output.txt</code>).</p>
+</section>
+
 
 <!-- 10 --------------------------------------------------------------- -->
 <section class="slide">
@@ -285,6 +322,14 @@ $ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
     <tr><td>Decisions I made</td><td>Choose the stock-order feature; report all errors in code; leave F5 and F7 unfixed and documented; labels for unmeasured items.</td></tr>
     <tr><td>Verification sources</td><td>pytest (13/13 final, 10/13 baseline); bandit 0 issues; <code>formulas</code> recalculation (12/12); manual terminal runs of the CLI.</td></tr>
   </table>
+</section>
+
+<!-- E (evidence) -->
+<section class="slide">
+  <div class="hdr">Submission details · Work prompts</div>
+  <h2>Work prompts sent in this session (summary)</h2>
+  <table><tr><th style="width:20%">Prompt</th><th>Summary (as sent by the student, paraphrased)</th></tr><tr><td>1. Task brief</td><td>Read the assignment PDF; the deliverable is a PDF with name, ID and practice dates on slide 1, plus a link to source code. Asked to do the task and to ask if something necessary is missing.</td></tr><tr><td>2. Repository</td><td>Confirmed class time (Thursday 14:00–17:00); asked to push the code and place the PDF link.</td></tr><tr><td>3. Visibility</td><td>Asked to make the repository public.</td></tr><tr><td>4. Slide 1 fix</td><td>Removed the practice-dates and group fields (not required).</td></tr><tr><td>5. Screenshots</td><td>Asked for real screenshots of work prompts and results in the report.</td></tr></table>
+  <p class="small" style="margin-top:10px">Assistant prompts and outputs for building the code and spreadsheet are recorded on the AI-use record slide.</p>
 </section>
 
 </body>
