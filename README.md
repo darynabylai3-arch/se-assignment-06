@@ -14,7 +14,7 @@ approved, partially filled, rejected, or returned as an input error.
 | `tests/test_orderchecker.py` | Common test suite (12 cases + repeated-operation test) |
 | `lowcode/build_lowcode.py` | Builds the spreadsheet `order_checker_lowcode.xlsx` |
 | `lowcode/check_lowcode.py` | Recalculates the spreadsheet with the `formulas` engine and reports PASS/FAIL |
-| `report/report.html`, `report/report.pdf` | Submission slides and PDF |
+| `report/report.html`, `report/report.pdf` | Submission slides and PDF (PDF: https://github.com/darynabylai3-arch/se-assignment-06/blob/main/report/report.pdf) |
 
 ## Run
 
