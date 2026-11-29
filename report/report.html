@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Software Engineering – Assignment #06 – Abylay Daryn (24B031598)</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #222; font-size: 19px; }
+  .slide { width: 1280px; height: 720px; padding: 44px 60px 40px; position: relative;
+           overflow: hidden; page-break-after: always; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  .hdr { font-size: 15px; color: #666; border-bottom: 2px solid #5a5a5a; padding-bottom: 8px; margin-bottom: 18px; }
+  h1 { font-size: 38px; margin: 0 0 14px; color: #444; }
+  h2 { font-size: 30px; margin: 0 0 12px; color: #444; }
+  p, li { line-height: 1.38; margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { border: 1px solid #bbb; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #666; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f5f5f5; }
+  code, pre { font-family: Menlo, Consolas, monospace; }
+  pre { background: #f3f3f3; border-left: 4px solid #888; padding: 10px 12px; font-size: 13.5px; margin: 0 0 10px; white-space: pre-wrap; }
+  .small { font-size: 14px; color: #444; }
+  .fill { background: #fff3c4; padding: 0 4px; font-weight: 600; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 13px; color: #fff; }
+  .ok { background: #3a7d44; } .warn { background: #c27c0e; } .bad { background: #b33a3a; } .na { background: #888; }
+  .cols { display: flex; gap: 30px; }
+  .cols > div { flex: 1; }
+  .cover { text-align: left; }
+  .cover h1 { font-size: 46px; margin-top: 40px; }
+  .cover .sub { font-size: 24px; color: #666; margin-bottom: 36px; }
+  .meta td { font-size: 19px; padding: 8px 12px; border: none; }
+  .meta td:first-child { font-weight: 700; width: 280px; color: #444; }
+  .meta tr:nth-child(even) td { background: none; }
+</style>
+</head>
+<body>
+
+<!-- 1 ---------------------------------------------------------------- -->
+<section class="slide cover">
+  <div class="hdr">Software Engineering · Assignment #06</div>
+  <h1>Stock Order Checker: code-based vs. low-code</h1>
+  <div class="sub">Feature: validate a stock request → approve / partial / reject</div>
+  <table class="meta">
+    <tr><td>Full name</td><td>Abylay Daryn</td></tr>
+    <tr><td>Student ID</td><td>24B031598</td></tr>
+    <tr><td>Class time</td><td>Thursday 14:00–17:00</td></tr>
+    <tr><td>Practice lesson dates</td><td><span class="fill">[TO FILL: practice lesson dates]</span></td></tr>
+    <tr><td>Group</td><td><span class="fill">[TO FILL: group]</span></td></tr>
+    <tr><td>Chosen application</td><td>Inventory checker (fictional sample data only)</td></tr>
+    <tr><td>Source code</td><td><span class="fill">[TO FILL: repository link]</span></td></tr>
+  </table>
+</section>
+
+<!-- 2 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #01 – Baseline and requirements</div>
+  <h2>User, problem, feature and scope</h2>
+  <p><b>User.</b> A shop clerk who receives customer orders for a small store. The sample data is fictional (for example, "Pen" with stock 10).</p>
+  <p><b>Problem.</b> The clerk compares requested quantities with stock by hand. Short stock is sometimes missed, so orders are promised that cannot be filled.</p>
+  <p><b>Feature.</b> The clerk enters an item name, a requested quantity and the current stock. The tool returns one decision line. It approves when stock covers the request, approves a partial shipment when some stock exists, and rejects when stock is zero. Invalid input returns a specific error and no decision.</p>
+  <p><b>Scope.</b> One feature only: one request per check. No database, no payments, no login, no real customer data, no LLM. Stock is supplied with each request and is never updated. Both implementations use identical inputs, outputs and rules.</p>
+  <p><b>Out of scope.</b> Multi-item orders, prices, persistence, and automatic stock updates.</p>
+  <p class="small"><b>Starting version.</b> Code-based baseline snapshot <code>baseline_v1/</code>, kept unchanged for comparison. Spreadsheet built from the same rules.</p>
+</section>
+
+<!-- 3 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #01 – Baseline and requirements</div>
+  <h2>Acceptance criteria (6), inputs and outputs</h2>
+  <table>
+    <tr><th style="width:8%">AC</th><th>Observable criterion</th><th style="width:16%">Tests</th></tr>
+    <tr><td>AC1</td><td>If 1 ≤ requested ≤ stock: output starts <code>APPROVED:</code>, fulfilled = requested, unfulfilled = 0.</td><td>TC01, TC02</td></tr>
+    <tr><td>AC2</td><td>If 0 &lt; stock &lt; requested: output starts <code>PARTIAL:</code>, fulfilled = stock, unfulfilled = requested − stock.</td><td>TC03</td></tr>
+    <tr><td>AC3</td><td>If stock = 0: output starts <code>REJECTED:</code>, unfulfilled = requested.</td><td>TC04</td></tr>
+    <tr><td>AC4</td><td>Quantity that is not a whole number, is &lt; 1, or is &gt; 1000: output starts <code>ERROR:</code> with the specific message.</td><td>TC05–TC08, TC11, TC12</td></tr>
+    <tr><td>AC5</td><td>Stock that is not a whole number, or is negative: output starts <code>ERROR:</code>.</td><td>TC09</td></tr>
+    <tr><td>AC6</td><td>Blank item name (empty or spaces only): <code>ERROR: Item name is required.</code></td><td>TC10</td></tr>
+  </table>
+  <p style="margin-top:14px"><b>Inputs:</b> item (text), requested quantity (whole number 1–1000), stock (whole number ≥ 0).
+  <b>Output:</b> one line, e.g. <code>PARTIAL: Pen x10 fulfilled, 2 unfulfilled.</code></p>
+</section>
+
+<!-- 4 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Architecture and workflow</div>
+  <h2>Three layers, same rules in both approaches</h2>
+  <pre>  request (item, requested, stock)
+        │
+        ▼
+  ┌──────────────────────┐   errors?   ┌────────────────────────┐
+  │ 1. validation.py     │ ──────────▶ │ output.py              │ → "ERROR: ..."
+  │    parse + check     │             │ user-facing text       │
+  └──────────────────────┘             └────────────────────────┘
+        │ valid
+        ▼
+  ┌──────────────────────┐             ┌────────────────────────┐
+  │ 2. core.py           │ ──────────▶ │ output.py              │ → "APPROVED / PARTIAL / REJECTED"
+  │    decide() rules    │             │ format_decision()      │
+  └──────────────────────┘             └────────────────────────┘
+
+  Low-code (lowcode/order_checker_lowcode.xlsx): same three steps as columns
+  F–H (input checks), I (first error), J–L (decision), M (output), N (PASS/FAIL).</pre>
+  <p class="small">Separation matters: validation never decides, core logic has no I/O, and output formatting is the only place that builds text.</p>
+</section>
+
+<!-- 5 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #02 – Code-based implementation</div>
+  <h2>Python 3 package, standard library only</h2>
+  <p><b>Files:</b> <code>orderchecker/validation.py</code>, <code>core.py</code>, <code>output.py</code>, <code>__init__.py</code> (pipeline), <code>__main__.py</code> (CLI); tests in <code>tests/test_orderchecker.py</code>.</p>
+  <p><b>Build/run:</b> no install needed for the CLI (Python 3, run here on 3.14). Tests need <code>pytest</code>.</p>
+<pre>$ python3 -m orderchecker Pen 12 10
+PARTIAL: Pen x10 fulfilled, 2 unfulfilled.
+
+$ python3 -m orderchecker Pen 0 10
+ERROR: Requested quantity must be at least 1.
+
+$ python3 -m pytest -q tests
+.............                                                            [100%]
+13 passed in 0.01s            (final v2)
+
+$ cd baseline_v1 &amp;&amp; python3 -m pytest -q ../tests
+3 failed, 10 passed in 0.02s  (baseline v1, before review fixes)</pre>
+  <p class="small"><b>Evidence:</b> terminal output above is captured from the project. Screenshot of the running CLI not included; the commands are reproducible.</p>
+  <p class="small"><b>Prompts and edits:</b> see the AI-use record (slide 14). Decisions I made myself: the regex for whole numbers, rejecting a leading "+", and the choice to report every error in the code version.</p>
+</section>
+
+<!-- 6 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #03 – Low-code or no-code implementation</div>
+  <h2>Spreadsheet with formulas (no subscription)</h2>
+  <p><b>Tool:</b> an <code>.xlsx</code> workbook generated by <code>lowcode/build_lowcode.py</code> (openpyxl). Intended for Excel, LibreOffice or Google Sheets; not yet opened in any of them (see below). Free tools only.</p>
+  <p><b>Configuration:</b> one row per request. Inputs in yellow (B–D). Grey helper columns F–L apply the rules with <code>IF</code>, <code>ISNUMBER</code>, <code>INT</code>, <code>MIN</code>, <code>TRIM</code>. Output in M; PASS/FAIL in N against the expected text in E.</p>
+  <p><b>Platform restrictions and workarounds:</b></p>
+  <ul>
+    <li>Data validation was not used on input cells. It blocks invalid entry, so the invalid cases could not be tested. Checks are formulas instead.</li>
+    <li>A spreadsheet cell shows one error only (column I), while the code version reports every error. This is a real difference (finding F7).</li>
+    <li>No spreadsheet GUI was available in this session. Results come from the <code>formulas</code> Python engine (<code>lowcode/check_lowcode.py</code>): <b>12/12 PASS</b>. Manual check in Excel or Google Sheets is <span class="fill">[TO FILL: pending]</span>.</li>
+  </ul>
+  <p class="small"><b>Incomplete / simulated:</b> none of the functionality is mocked. The "Passed" counter cell is a formula, not a test harness.</p>
+</section>
+
+<!-- 7 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #04 – Common test suite</div>
+  <h2>12 identical cases + 1 repeated-operation test</h2>
+  <table>
+    <tr><th>ID</th><th>Type</th><th>Input (item / requested / stock)</th><th>Expected</th><th>Code v2 (final)</th><th>Code v1 (baseline)</th><th>Low-code</th></tr>
+    <tr><td>TC01</td><td>normal</td><td>Pen / 3 / 10</td><td>APPROVED x3</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC02</td><td>boundary req=stock</td><td>Pen / 10 / 10</td><td>APPROVED x10</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC03</td><td>partial</td><td>Pen / 12 / 10</td><td>PARTIAL 10 / 2</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC04</td><td>zero stock</td><td>Pen / 1 / 0</td><td>REJECTED, 1 unfulfilled</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC05</td><td>boundary qty=0</td><td>Pen / 0 / 10</td><td>ERROR at least 1</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC06</td><td>boundary qty=1000</td><td>Pen / 1000 / 1000</td><td>APPROVED x1000</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC07</td><td>boundary qty=1001</td><td>Pen / 1001 / 5000</td><td>ERROR max 1000</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC08</td><td>invalid text</td><td>Pen / abc / 10</td><td>ERROR whole number</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC09</td><td>negative stock</td><td>Pen / 2 / −3</td><td>ERROR negative</td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC10</td><td>blank name</td><td>"   " / 2 / 10</td><td>ERROR name required</td><td><span class="tag ok">PASS</span></td><td><span class="tag bad">FAIL</span> <code>APPROVED:     x2…</code></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC11</td><td>underscore digits</td><td>Pen / 1_000 / 5000</td><td>ERROR whole number</td><td><span class="tag ok">PASS</span></td><td><span class="tag bad">FAIL</span> <code>APPROVED x1000</code></td><td><span class="tag ok">PASS</span></td></tr>
+    <tr><td>TC12</td><td>Unicode digit</td><td>Pen / ٣ / 10</td><td>ERROR whole number</td><td><span class="tag ok">PASS</span></td><td><span class="tag bad">FAIL</span> <code>APPROVED x3</code></td><td><span class="tag ok">PASS</span></td></tr>
+  </table>
+  <p class="small" style="margin-top:8px"><b>Totals:</b> code v2 13/13 (includes repeated-operation test: 5 identical calls, same result) · code v1 10/13 (repeated test passes) · low-code 12/12 (repeated-operation test not implemented in the sheet). Simulated responses are never counted: the low-code results are formula-engine outputs, not a GUI run.</p>
+</section>
+
+<!-- 8 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #05 – Agentic code review</div>
+  <h2>Review log: 7 candidate findings, verified</h2>
+  <p class="small">Review was done by the AI assistant on the code-based baseline, with no automatic changes. Each claim was checked with a probe or test before it was classed.</p>
+  <table>
+    <tr><th style="width:5%">ID</th><th>Candidate finding</th><th style="width:14%">Class</th><th>Evidence</th><th style="width:15%">Action</th></tr>
+    <tr><td>F1</td><td><code>int()</code> accepts <code>1_000</code> as 1000</td><td><span class="tag ok">confirmed</span></td><td>probe + TC11 fails on v1</td><td>Fixed: ASCII-only regex</td></tr>
+    <tr><td>F2</td><td><code>int()</code> accepts Unicode digits (<code>٣</code> → 3)</td><td><span class="tag ok">confirmed</span></td><td>probe + TC12 fails on v1</td><td>Fixed: ASCII-only regex</td></tr>
+    <tr><td>F3</td><td>Whitespace-only item name (<code>"   "</code>) passes the blank check</td><td><span class="tag ok">confirmed</span></td><td>TC10 fails on v1; output <code>APPROVED:     x2</code></td><td>Fixed: <code>.strip()</code> check</td></tr>
+    <tr><td>F4</td><td>Leading <code>+</code> accepted (<code>+5</code> → 5)</td><td><span class="tag warn">plausible</span></td><td>probe; spec is silent on signs</td><td>Tightened in v2; not a required fix</td></tr>
+    <tr><td>F5</td><td>Item name printed without escaping: XSS risk if output is later shown as HTML</td><td><span class="tag warn">plausible</span></td><td>No HTML output exists; risk is future only</td><td>Not fixed; residual risk</td></tr>
+    <tr><td>F6</td><td>Negative requested quantity crashes or bypasses validation</td><td><span class="tag na">unsupported</span></td><td>probe: <code>ERROR: Requested quantity must be at least 1.</code></td><td>No action</td></tr>
+    <tr><td>F7</td><td>Spreadsheet shows only the first error; code shows all errors</td><td><span class="tag ok">confirmed</span></td><td>Input <code>""</code>, <code>abc</code>: code gives 2 errors; formula column I can return one</td><td>Documented; not fixed</td></tr>
+  </table>
+  <p class="small" style="margin-top:8px"><b>Fixes made: 3 (F1–F3), above the required two.</b> Files changed: <code>orderchecker/validation.py</code>; <code>orderchecker/__init__.py</code> (strip item for output).</p>
+</section>
+
+<!-- 9 ---------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #06 – Security assessment</div>
+  <h2>Threat model and checklist</h2>
+  <div class="cols">
+  <div>
+    <p><b>Assets:</b> stock figures and the decisions made from them (integrity). Item names (low sensitivity).</p>
+    <p><b>Trust boundaries:</b> CLI arguments or spreadsheet cells (untrusted user input) → validation. Shared spreadsheet file → anyone with edit access.</p>
+    <p><b>Attack surfaces:</b> the three inputs; the spreadsheet file itself.</p>
+    <p><b>Likely misuse:</b> editing stock in a shared sheet; very long item names (no length cap); repeated checks for large quantities (up to 1000).</p>
+  </div>
+  <div>
+    <table>
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>SAST (bandit 1.9.4), both versions</td><td><span class="tag ok">0 issues</span></td></tr>
+      <tr><td>Secrets grep (keys, passwords, tokens)</td><td><span class="tag ok">none found</span></td></tr>
+      <tr><td>SCA: runtime dependencies</td><td><span class="tag ok">none (stdlib)</span></td></tr>
+      <tr><td>SCA: dev tools audit (pip-audit)</td><td><span class="tag warn">not run</span></td></tr>
+      <tr><td>DAST</td><td><span class="tag na">n/a: no network service; nothing scanned</span></td></tr>
+      <tr><td>Input/output handling; injection/XSS</td><td><span class="tag warn">validated; F5 residual</span></td></tr>
+      <tr><td>Agent tool permissions</td><td><span class="tag ok">assistant had shell and file access to the project folder only; no external calls by code</span></td></tr>
+      <tr><td>Public sharing</td><td><span class="tag ok">not shared; no repository is public yet</span></td></tr>
+    </table>
+  </div>
+  </div>
+  <p class="small" style="margin-top:10px"><b>SAST:</b> static source inspection. <b>DAST:</b> runtime checks against a running service (not needed here). <b>SCA:</b> review of dependencies.</p>
+</section>
+
+<!-- 10 --------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #07 – Compare the approaches</div>
+  <h2>Comparison matrix (evidence column first)</h2>
+  <table>
+    <tr><th style="width:21%">Criterion</th><th style="width:27%">Code-based (Python)</th><th style="width:27%">Low-code (spreadsheet)</th><th>Evidence / note</th></tr>
+    <tr><td>Setup time</td><td><span class="fill">[TO FILL: min]</span></td><td><span class="fill">[TO FILL: min]</span></td><td>Not captured by a stopwatch in this session</td></tr>
+    <tr><td>Implementation time</td><td><span class="fill">[TO FILL: min]</span></td><td><span class="fill">[TO FILL: min]</span></td><td>Student-recorded</td></tr>
+    <tr><td>Debugging time</td><td><span class="fill">[TO FILL: min]</span></td><td><span class="fill">[TO FILL: min]</span></td><td>Student-recorded</td></tr>
+    <tr><td>Testing time</td><td>pytest run 0.01 s</td><td>formula recalculation (not timed)</td><td>Measured for code only</td></tr>
+    <tr><td>Test pass count</td><td>13/13 (v2); 10/13 (v1)</td><td>12/12 (formula engine)</td><td>Slides 7 and 8</td></tr>
+    <tr><td>Customization</td><td>Any rule; full control</td><td>Rules limited to formulas; error text in one cell</td><td>F7 difference</td></tr>
+    <tr><td>Maintainability</td><td>75 non-blank lines in 4 modules, plus 46-line test file</td><td>1 sheet, 14 columns, 9 formulas per row (108 total)</td><td>Counted from files</td></tr>
+    <tr><td>Security controls</td><td>Regex validation; bandit 0 issues</td><td>Formula guards; sharing controls are on the platform</td><td>Slide 9</td></tr>
+    <tr><td>Portability / versioning</td><td>Python 3 (run here on 3.14), plain text in git</td><td>Needs Excel/Sheets; binary file, hard to diff</td><td>Observed</td></tr>
+    <tr><td>Cost</td><td>$0</td><td>$0 (free tools only)</td><td>No subscription bought</td></tr>
+  </table>
+</section>
+
+<!-- 11 --------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #07 – Compare the approaches</div>
+  <h2>Which approach I would select, and why</h2>
+  <p><b>Select: the code-based implementation.</b></p>
+  <ul>
+    <li><b>Testable:</b> the same 13 tests run automatically and show exactly which input breaks (v1 failed 3 cases; v2 passes all 13).</li>
+    <li><b>Complete errors:</b> it reports every error at once. The spreadsheet shows only one (F7).</li>
+    <li><b>Reviewable:</b> plain-text diffs, versioned in git, and a tool (bandit) can scan it. The workbook is a binary file that cannot be diffed or scanned this way.</li>
+    <li><b>Cost and access:</b> both are free, but the spreadsheet depends on a specific office suite.</li>
+  </ul>
+  <p><b>When the spreadsheet is the better choice:</b> a non-programmer must adjust the rules next week, and a single small sheet is enough. For this feature, I would use the spreadsheet only as a quick calculator, not as the system of record.</p>
+  <p class="small"><b>Limit of this comparison:</b> the spreadsheet result was checked with a formula engine, not a spreadsheet GUI. Time columns are still open.</p>
+</section>
+
+<!-- 12 --------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #08 – Final engineering decision</div>
+  <h2>Summary of defects, fixes, limits and risks</h2>
+  <table>
+    <tr><th>Item</th><th>Status</th></tr>
+    <tr><td>F1 underscore digits; F2 Unicode digits; F3 blank name</td><td><span class="tag ok">fixed, tested (TC10–TC12)</span></td></tr>
+    <tr><td>F4 leading plus</td><td><span class="tag warn">tightened (rejected)</span></td></tr>
+    <tr><td>F5 unescaped item name</td><td><span class="tag warn">residual; must fix before any HTML output</span></td></tr>
+    <tr><td>F7 spreadsheet shows one error</td><td><span class="tag warn">residual; documented</span></td></tr>
+    <tr><td>No length limit on item name</td><td><span class="tag warn">residual; not tested</span></td></tr>
+    <tr><td>Spreadsheet not checked in Excel/Sheets GUI</td><td><span class="tag warn">residual</span></td></tr>
+    <tr><td>Anyone with edit access can change stock</td><td><span class="tag warn">residual; restrict sharing</span></td></tr>
+  </table>
+  <p style="margin-top:14px"><b>Release decision: Ready with conditions.</b></p>
+  <ul>
+    <li>Conditions: (1) escape item names before any HTML output; (2) manual check of the spreadsheet in Excel or Sheets; (3) restrict edit access to the sheet; (4) add a length limit on item names.</li>
+  </ul>
+</section>
+
+<!-- 13 --------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Task #08 – Final engineering decision</div>
+  <h2>AI-use reflection and next improvement</h2>
+  <p>AI assistance was useful for speed. It produced the package, the common test suite, the spreadsheet builder and this report in one session, and it found three real defects in the baseline. It also made mistakes I had to catch. My own first draft left a meaningless expression in the baseline. More seriously, a test-runner setting made the baseline appear to pass all 13 tests, because Python imported the final package instead. I caught this only by checking the imported file path. The same assistant wrote the code and then reviewed it, so its review is weaker than an independent one. I treated each claimed finding as a hypothesis and kept only those I could reproduce. One candidate, a negative quantity crashing the check, was refuted by a probe. Human verification was needed for each claim, including the spreadsheet result and the timings I could not record. In short, the assistant was a fast drafting partner and an unreliable checker, so every claim needed a test.</p>
+  <p><b>Improvement to prioritize next:</b> make the spreadsheet report every error like the code does, and add a length limit on item names. This removes the only known behavioral difference between the two approaches.</p>
+</section>
+
+<!-- 14 --------------------------------------------------------------- -->
+<section class="slide">
+  <div class="hdr">Submission details · AI-use record</div>
+  <h2>AI assistant used: Claude (Claude Code, Haiku 5.5)</h2>
+  <table>
+    <tr><th style="width:18%">Field</th><th>Record</th></tr>
+    <tr><td>Tool and date</td><td>Claude Code, claude-haiku-5-5, 2026-11-29</td></tr>
+    <tr><td>Prompt summary</td><td>Read the assignment; build one feature (stock order check) in code and as a spreadsheet; write a shared test suite; run an agentic review without automatic changes; run security checks; write this report.</td></tr>
+    <tr><td>Output used</td><td>Package <code>orderchecker/</code>; baseline snapshot <code>baseline_v1/</code>; tests; <code>lowcode/build_lowcode.py</code> and <code>check_lowcode.py</code>; report HTML.</td></tr>
+    <tr><td>Problems found</td><td>3 failing baseline cases (F1–F3); a stray no-op line in the baseline (removed); a test-path error that made the baseline seem to pass (fixed by running from its folder).</td></tr>
+    <tr><td>Changes made</td><td>Whole-number regex, rejecting <code>+</code>; blank-name check after <code>strip()</code>; item name stripped in output.</td></tr>
+    <tr><td>Decisions I made</td><td>Choose the stock-order feature; report all errors in code; leave F5 and F7 unfixed and documented; labels for unmeasured items.</td></tr>
+    <tr><td>Verification sources</td><td>pytest (13/13 final, 10/13 baseline); bandit 0 issues; <code>formulas</code> recalculation (12/12); manual terminal runs of the CLI.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
